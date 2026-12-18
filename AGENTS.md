@@ -143,6 +143,10 @@ docker push alexhegit/microduck-rl-tutorial:rocm724-py312
 
 The published image must include `jupyter_server>=2.21.1`. Do not push an older local tag that predates that pin.
 
+## Eval video rendering (GPU or CPU)
+
+`scripts/entrypoint.sh` sets `MUJOCO_GL` and `PYOPENGL_PLATFORM` from `LAB_RENDER` (default `auto`). `auto` runs `scripts/detect_gl.py`, which opens an EGL context and keeps it only if the renderer is a real GPU, not llvmpipe. Radeon and Ryzen AI therefore render on the GPU; Instinct (no graphics engine) stays on CPU OSMesa. Force with `LAB_RENDER=egl` or `LAB_RENDER=osmesa`. The detection log is `/tmp/microduck-detect-gl.log` in the container. Teleop is unaffected (it uses GLFW on Xvfb).
+
 ## Notebooks after the lab is up
 
 Jupyter `notebook-dir` is `notebooks/`:
