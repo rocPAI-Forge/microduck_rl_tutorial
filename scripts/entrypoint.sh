@@ -4,8 +4,18 @@ set -euo pipefail
 export LAB_ROOT="${LAB_ROOT:-/workspace/microduck_rl_tutorial}"
 export MICRODUCK_ROOT="${MICRODUCK_ROOT:-/opt/microduck_rl_unilab}"
 export UNILAB_EXTRA_REGISTRY_PACKAGES="${UNILAB_EXTRA_REGISTRY_PACKAGES:-microduck_rl_unilab.tasks}"
-export MUJOCO_GL="${MUJOCO_GL:-osmesa}"
-export PYOPENGL_PLATFORM="${PYOPENGL_PLATFORM:-osmesa}"
+# Offscreen rendering for eval videos. LAB_RENDER=auto (default) uses the GPU
+# through EGL when the GPU has a graphics engine (Radeon, Ryzen AI) and keeps
+# CPU OSMesa otherwise (Instinct). LAB_RENDER=egl or osmesa forces one.
+LAB_RENDER="${LAB_RENDER:-auto}"
+if [[ "${LAB_RENDER}" == "auto" ]]; then
+  LAB_RENDER="$(timeout 60 python3 "${LAB_ROOT}/scripts/detect_gl.py" \
+    2>/tmp/microduck-detect-gl.log || true)"
+  [[ "${LAB_RENDER}" == "egl" ]] || LAB_RENDER=osmesa
+fi
+export LAB_RENDER
+export MUJOCO_GL="${LAB_RENDER}"
+export PYOPENGL_PLATFORM="${LAB_RENDER}"
 
 mkdir -p /workspace/runs
 # XML assets are resolved relative to the task repo, not the notebook repo.
